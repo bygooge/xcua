@@ -1,0 +1,16 @@
+# 编译产物：xcua 本体（Rust target 目录，含 pdb/依赖缓存）
+/target
+
+# pcc 的 Rust OCR 编译中间产物（源码在 pcc/src/rust-ocr，target 不传）
+pcc/src/rust-ocr/target
+
+# 大二进制走 GitHub Releases，不进 git 历史：
+#   pcc-ocr-rust.exe 22MB（OCR 引擎）+ ocr-models/*.onnx 共 16MB（PP-OCRv4 模型）
+# 仓库保留 pcc.exe（66KB，核心，随源码走）和构建脚本。
+pcc/pcc-ocr-rust.exe
+pcc/ocr-models/
+
+# 临时与编辑器
+*.png
+*.log
+.DS_Store

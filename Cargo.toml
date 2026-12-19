@@ -1,0 +1,19 @@
+[package]
+name = "xcua"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "xcua"
+path = "src/main.rs"
+
+[dependencies]
+# No runtime deps beyond std where possible; JSON is hand-rolled in src/json.rs
+# because serde pulls in proc-macro build time and we only need flat output.
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true
+codegen-units = 1
+panic = "abort"
