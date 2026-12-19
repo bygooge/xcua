@@ -39,7 +39,7 @@ agent 要用得先解析这行字符串。`xcua` 直接给 JSON：
 **选型**：
 
 - 在 DSH 里 → 标准控件用 `cua`（控件树更深），自绘用 pcc OCR，自绘输入框用 `cua paste`
-- 在 WorkrPi 等其他 agent 里 → **xcua**（要 JSON）或直接 pcc（不介意解析文本）
+- 在 Pi 等其他 agent 里 → **xcua**（要 JSON）或直接 pcc（不介意解析文本）
 
 ## 构建
 
@@ -62,14 +62,6 @@ pcc\ocr-models\               ← PP-OCRv4 的 det/rec/cls 三个 .onnx
 命令仍可用，只是 OCR 会报「no OCR backend」。
 
 `pcc.exe`（66KB，核心）随源码走，不需要单独下载。重编译 pcc 用 `build-pcc.ps1`。
-
-产物在 `target\release\xcua.exe`。**它需要找到 pcc.exe**，查找顺序：
-
-1. `--pcc <path>` 参数
-2. `XCUA_PCC` 环境变量
-3. `OPENSKY_PCC` 环境变量
-4. `xcua.exe` 同级的 `pcc\pcc.exe` 或 `pcc.exe`
-5. `C:\Users\xiaogu\Desktop\OH-WorkSpace\tools\desktop-control\pcc\pcc.exe`
 
 想完全独立分发，把 `xcua.exe` 和 `pcc.exe`（+ OCR 三件套）放同一目录即可，
 或设 `XCUA_PCC`。
