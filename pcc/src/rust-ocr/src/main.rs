@@ -130,10 +130,17 @@ fn model_dir() -> String {
             return d;
         }
     }
-    let base = std::env::var("OH_WORKSPACE").unwrap_or_else(|_| {
-        r"C:\Users\xiaogu\Desktop\OH-WorkSpace".to_string()
-    });
-    format!(r"{base}\.venv\Lib\site-packages\rapidocr_onnxruntime\models")
+    // No hard-coded machine path: look for a models directory next to this
+    // executable, then fall back to an explicit override only.
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            let local = dir.join("ocr-models");
+            if local.is_dir() {
+                return local.to_string_lossy().to_string();
+            }
+        }
+    }
+    String::new()
 }
 
 /// The rec model's character table: RapidOCR keeps it in the ONNX metadata,
@@ -164,7 +171,10 @@ fn char_table_path() -> String {
             }
         }
     }
-    r"C:\Users\xiaogu\Desktop\OH-WorkSpace\tools\pcc\out\ppocr_keys.txt".to_string()
+    // Last resort: a ppocr_keys.txt beside the current directory.
+    std::env::current_dir()
+        .map(|d| d.join("ppocr_keys.txt").to_string_lossy().to_string())
+        .unwrap_or_else(|_| "ppocr_keys.txt".to_string())
 }
 
 /// RGBA image decoded from the PNG.
@@ -215,6 +225,9 @@ fn read_png(path: &str) -> Result<Image, Box<dyn std::error::Error>> {
 fn run_ocr(png: &str) -> Result<Vec<TextBox>, Box<dyn std::error::Error>> {
     let img = read_png(png)?;
     let dir = model_dir();
+    if dir.is_empty() {
+        return Err("OCR models not found. Set PCC_OCR_MODELS to the directory holding ch_PP-OCRv4_*.onnx, or place an ocr-models folder next to this executable.".into());
+    }
     let env = ort::environment::init().build()?;
 
     let mut det = {

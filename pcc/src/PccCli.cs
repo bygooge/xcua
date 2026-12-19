@@ -747,11 +747,31 @@ Batch (stdin, one command per line, process starts once):
         return null;
     }
 
-    /// <summary>Locate the workspace venv interpreter, which carries rapidocr.</summary>
+    /// <summary>Locate a Python interpreter that carries rapidocr (the rapid
+    /// OCR backend). Tries PCC_VENV_PYTHON, then a venv next to the executable
+    /// or the current directory, so the build is not tied to one machine.</summary>
     private static string FindVenvPython()
     {
-        var p = @"C:\Users\xiaogu\Desktop\OH-WorkSpace\.venv\Scripts\python.exe";
-        return File.Exists(p) ? p : null;
+        var candidates = new List<string>();
+        var env = Environment.GetEnvironmentVariable("PCC_VENV_PYTHON");
+        if (!string.IsNullOrEmpty(env)) candidates.Add(env);
+
+        // A .venv beside the executable or in the current directory.
+        string[] roots = { AppDomain.CurrentDomain.BaseDirectory, Directory.GetCurrentDirectory() };
+        foreach (var root in roots)
+        {
+            try
+            {
+                var venv = Path.Combine(root, ".venv", "Scripts", "python.exe");
+                if (File.Exists(venv)) candidates.Add(venv);
+                var venv2 = Path.Combine(root, "venv", "Scripts", "python.exe");
+                if (File.Exists(venv2)) candidates.Add(venv2);
+            }
+            catch { }
+        }
+        foreach (var c in candidates)
+            if (File.Exists(c)) return c;
+        return null;
     }
 
     private static int RunAndEcho(string exe, string args, out string stdout)
