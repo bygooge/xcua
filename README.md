@@ -30,7 +30,7 @@ agent 要用得先解析这行字符串。`xcua` 直接给 JSON：
 | | xcua | pcc | DSH `cua` |
 |---|---|---|---|
 | 输出 | **JSON** | 人读文本 | JS 对象 |
-| 调用方 | 任何 agent（WorkrPi/AtomCode/脚本） | 任何 agent | **只有 DSH** |
+| 调用方 | 任何 agent（Pi/AtomCode/脚本） | 任何 agent | **只有 DSH** |
 | OCR | ✅（转调 pcc） | ✅ | ❌ 没有 |
 | UIA | ✅（转调 pcc） | ✅ | ✅ 更深（菜单项/状态栏/disabled） |
 | 输入 | PostMessage（后台） | PostMessage | SendInput（需前台） |
@@ -211,8 +211,4 @@ src/
 产物 360 KB。解析 pcc 输出的活由 `parse.rs` 的窄函数承担，形状不符就返回 `None`
 让上层报「unrecognised output」，绝不猜。
 
-## 相关页面
 
-- [[pcc后台窗口控制CLI]] — pcc 全部命令与实测坑（xcua 的能力上限就是它）
-- [[dsh-cua电脑控制使用说明]] — DSH 里的 `cua`，标准控件更深、有 paste
-- [[电脑操作标准流程]] — 四步 SOP、坐标口径、排错表
