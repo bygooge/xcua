@@ -63,8 +63,19 @@ pcc\ocr-models\               ← PP-OCRv4 的 det/rec/cls 三个 .onnx
 
 `pcc.exe`（66KB，核心）随源码走，不需要单独下载。重编译 pcc 用 `build-pcc.ps1`。
 
+### xcua 怎么找到 pcc.exe
+
+`xcua.exe` 启动时要定位 `pcc.exe`，按以下顺序查找，找到第一个即用：
+
+1. `--pcc <path>` 参数（显式指定）
+2. `XCUA_PCC` 环境变量
+3. `OPENSKY_PCC` 环境变量
+4. `xcua.exe` 同级的 `pcc\pcc.exe` 或 `pcc.exe`
+5. 从 `xcua.exe` 所在目录逐级向上找 `pcc\pcc.exe`（覆盖 `target\release\`
+   这类可执行文件在项目子目录里的布局）
+
 想完全独立分发，把 `xcua.exe` 和 `pcc.exe`（+ OCR 三件套）放同一目录即可，
-或设 `XCUA_PCC`。
+或设 `XCUA_PCC` 指向它。
 
 ## 命令
 
