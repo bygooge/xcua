@@ -200,6 +200,21 @@ impl Envelope {
         }
     }
 
+    /// A failure whose error text means "the thing asked for is not there".
+    /// The exit code layer keys off this marker so `ok:false` + not-found still
+    /// exits 1 rather than 3.
+    pub fn not_found(command: &str, error: impl Into<String>) -> Self {
+        let text: String = error.into();
+        Envelope::fail(command, format!("not found: {text}"))
+    }
+
+    /// A usage error: a missing or malformed argument. Carries a marker so the
+    /// exit code layer returns 2 instead of 3.
+    pub fn usage(command: &str, error: impl Into<String>) -> Self {
+        let text: String = error.into();
+        Envelope::fail(command, format!("usage: {text}"))
+    }
+
     pub fn to_string(&self) -> String {
         let mut pairs = vec![
             ("ok".to_string(), Value::Bool(self.ok)),
@@ -214,6 +229,19 @@ impl Envelope {
             None => pairs.push(("error".to_string(), Value::Null)),
         }
         Value::Object(pairs).to_string()
+    }
+
+    /// Exit code contract: 0 success / 1 not found / 2 usage / 3 backend fail.
+    pub fn exit_code(&self) -> u32 {
+        if self.ok {
+            0
+        } else {
+            match self.error.as_deref() {
+                Some(e) if e.contains("not found") => 1,
+                Some(e) if e.contains("usage:") => 2,
+                _ => 3,
+            }
+        }
     }
 }
 
@@ -259,5 +287,12 @@ mod tests {
             e.to_string(),
             r#"{"ok":true,"command":"test","data":5,"error":null}"#
         );
+    }
+
+    #[test]
+    fn not_found_maps_to_exit_one() {
+        assert_eq!(Envelope::ok("x", Value::Null).exit_code(), 0);
+        assert_eq!(Envelope::not_found("x", "no window").exit_code(), 1);
+        assert_eq!(Envelope::fail("x", "boom").exit_code(), 3);
     }
 }

@@ -1,15 +1,61 @@
 [package]
 name = "xcua"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
+description = "xcua — all-Rust single-exe Windows desktop control, JSON output"
 
 [[bin]]
 name = "xcua"
 path = "src/main.rs"
 
 [dependencies]
-# No runtime deps beyond std where possible; JSON is hand-rolled in src/json.rs
-# because serde pulls in proc-macro build time and we only need flat output.
+# windows-rs: the official Microsoft bindings. Only the features we touch are
+# enabled; UIA (Win32_UI_Accessibility) and the WinRT capture stack require the
+# `windows` crate proper (windows-sys has no COM interface vtables).
+windows = { version = "0.58", features = [
+    "Win32_Foundation",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_System_Threading",
+    "Win32_System_Com",
+    "Win32_System_DataExchange",
+    "Win32_System_Memory",
+    "Win32_System_Ole",
+    "Win32_UI_Accessibility",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_Dwm",
+    "Win32_UI_HiDpi",
+    "Win32_Security",
+    "Graphics_Capture",
+    "Graphics_DirectX",
+    "Graphics_DirectX_Direct3D11",
+    "Win32_System_WinRT",
+    "Win32_System_WinRT_Direct3D11",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+
+    # `--engine win`: in-process Windows.Media.Ocr through WinRT. Keeping this
+    # inside the binary avoids the PowerShell helper (and its GBK stdout, which
+    # garbled CJK in the other builds).
+    "Foundation",
+    "Foundation_Collections",
+    "Globalization",
+    "Media_Ocr",
+    "Graphics_Imaging",
+    "Storage",
+    "Storage_Streams",
+] }
+
+# PNG encoding for `shot`: the file the caller reads back must be a real,
+# normally compressed PNG, not a stored (uncompressed) stream.
+png = "0.17"
+#
+# OCR is not linked in: `ort` ships no prebuilt binary for the gnu target this
+# machine builds for, so the PP-OCR engine runs as the existing
+# `pcc-ocr-rust.exe` beside xcua.exe (the new-plan explicitly allows the
+# subprocess path, and the model directory/arguments stay compatible).
 
 [profile.release]
 opt-level = 3
